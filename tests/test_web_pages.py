@@ -20,7 +20,14 @@ def test_page_has_sidebar_and_theme(name: str, page: str) -> None:
     for needed in ('id="sidebar"', 'id="menu-toggle"', 'id="user-menu"', 'id="version"'):
         assert needed in html
     active = re.findall(r'class="side-nav__link side-nav__link--active" href="([^"]+)"', html)
-    assert len(active) == 1
+    # Nastavení je ozubené kolo v patičce menu vedle čísla verze
+    gear = re.findall(r'class="sidebar__gear( sidebar__gear--active)?" href="nastaveni.html"', html)
+    assert len(gear) == 1
+    assert 'class="side-nav__link" href="nastaveni.html"' not in html
+    if page == "nastaveni":
+        assert active == [] and gear == [" sidebar__gear--active"]
+    else:
+        assert len(active) == 1 and gear == [""]
     assert "topbar" not in html
 
 

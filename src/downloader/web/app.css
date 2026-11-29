@@ -230,8 +230,12 @@ a { color: var(--accent); }
   min-width: 22px; padding: 2px 7px; box-sizing: border-box; border-radius: 999px;
   background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; text-align: center;
 }
+.side-nav__heading {
+  margin: 14px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted);
+}
 .side-nav__sub {
-  display: flex; flex-direction: column; gap: 1px; margin: 2px 0 8px 21px; padding-left: 12px;
+  display: flex; flex-direction: column; gap: 1px; margin: 0 0 8px 21px; padding-left: 12px;
   border-left: 1px solid var(--border);
 }
 .side-nav__sublink {
@@ -248,7 +252,15 @@ a { color: var(--accent); }
   margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 2px 0;
   border-top: 1px solid var(--border);
 }
+.sidebar__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sidebar__version { font-size: 12px; color: var(--muted); padding-left: 8px; }
+.sidebar__gear {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  flex: none; border-radius: 9px; color: var(--text-2);
+}
+.sidebar__gear:hover { background: var(--hover); color: var(--text); }
+.sidebar__gear--active, .sidebar__gear--active:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.sidebar__gear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .sidebar .user-chip { width: 100%; border-radius: 10px; padding: 6px 12px 6px 6px; }
 .sidebar .user-menu__list { top: auto; bottom: calc(100% + 6px); left: 0; right: auto; width: 100%; }
 
