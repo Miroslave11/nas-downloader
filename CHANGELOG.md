@@ -5,6 +5,8 @@ verze podle [semantického verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+## [0.17.1] – 2026-11-29
+
 ### Opraveno
 - Fronta: **ukazatele průběhu mají pevnou délku** – všechny lišty začínají i končí na stejném
   místě bez ohledu na délku údajů za nimi (procenta, velikost, rychlost, zbývající čas).
