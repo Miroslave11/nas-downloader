@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>NAS Downloader – nastavení doplňku</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <main class="options__card">
+    <h1 class="title">
+      <img src="../icons/icon-32.png" alt="" width="28" height="28">
+      NAS Downloader – nastavení doplňku
+    </h1>
+    <form id="form" class="stack">
+      <div class="field">
+        <label for="server">Adresa serveru</label>
+        <input id="server" placeholder="http://nas.local:8080" required>
+        <span class="hint">Stejná adresa, kterou otevíráš v prohlížeči.</span>
+      </div>
+      <div class="field">
+        <label for="key">Přístupový klíč domácnosti</label>
+        <input id="key" type="password" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="name">Tvoje jméno</label>
+        <input id="name" maxlength="40" required>
+        <span class="hint">Zobrazí se u stahování, která pošleš z tohoto prohlížeče.</span>
+      </div>
+      <label class="check"><input type="checkbox" id="notifyDone"> Upozornit na dokončení stahování</label>
+      <label class="check"><input type="checkbox" id="notifyError"> Upozornit na chybu</label>
+      <div class="row">
+        <button type="button" id="test" class="btn">Otestovat spojení</button>
+        <span id="test-result" class="status" role="status" aria-live="polite"></span>
+        <button type="submit" class="btn btn--primary push">Uložit</button>
+      </div>
+      <p id="save-result" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

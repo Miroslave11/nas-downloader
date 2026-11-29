@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>Výběr odkazů – NAS Downloader</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="picker">
+  <header class="picker__head">
+    <img src="../icons/icon-32.png" alt="" width="28" height="28">
+    <div class="picker__title">
+      <h1>Odkazy na stránce</h1>
+      <span class="small" id="page-title"></span>
+    </div>
+    <span class="source" id="source" role="status" aria-live="polite"></span>
+  </header>
+
+  <main class="picker__main">
+    <p class="status" id="status" role="status" aria-live="polite">Načítám…</p>
+    <div class="ai-bar" id="details-bar" role="status" aria-live="polite" hidden></div>
+    <div class="ai-bar" id="ai-bar" role="status" aria-live="polite" hidden></div>
+    <div class="picker__tools" id="tools" hidden>
+      <button type="button" class="btn" id="select-recommended">Doporučený výběr</button>
+      <button type="button" class="btn" id="select-none">Zrušit výběr</button>
+      <span class="small" id="summary"></span>
+    </div>
+    <div id="groups"></div>
+  </main>
+
+  <footer class="picker__foot" id="foot" hidden>
+    <label for="target" class="small">Uložit do</label>
+    <select id="target"></select>
+    <button type="button" class="btn btn--primary push" id="download" disabled>Stáhnout vybrané (0)</button>
+  </footer>
+  <script type="module" src="vyber.js"></script>
+</body>
+</html>

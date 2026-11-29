@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Historie – Downloader</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-page="historie">
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu">
+      <div class="brand sidebar__brand">
+        <span class="brand__logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+        Downloader
+      </div>
+      <nav class="side-nav" aria-label="Hlavní menu">
+        <a class="side-nav__link" href="./">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span class="side-nav__label">Fronta</span>
+          <span class="side-nav__badge" id="nav-active" hidden></span>
+        </a>
+        <a class="side-nav__link side-nav__link--active" href="historie.html" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="side-nav__label">Historie</span>
+        </a>
+        <a class="side-nav__link" href="nastaveni.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span class="side-nav__label">Nastavení</span>
+        </a>
+      </nav>
+      <div class="sidebar__foot">
+        <div class="user-menu" id="user-menu"></div>
+        <span class="sidebar__version" id="version">v…</span>
+      </div>
+    </aside>
+    <div class="app__main">
+      <header class="mobilebar">
+        <button type="button" class="mobilebar__menu" id="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Otevřít menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+        <div class="brand">
+          <span class="brand__logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+          Downloader
+        </div>
+      </header>
+
+  <div class="banner banner--err" id="server-banner" hidden></div>
+  <div class="banner" id="update-banner" role="status" hidden></div>
+
+  <main class="container main">
+    <form class="filters" id="filters" role="search">
+      <h1 class="page-title filters__title">Historie</h1>
+      <div class="search">
+        <label for="q" class="sr-only">Hledat podle názvu</label>
+        <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" class="input search__input" placeholder="Hledat název nebo odkaz">
+      </div>
+      <label for="f-user" class="field-label">Uživatel</label>
+      <select id="f-user" class="select select--small"><option value="">Všichni</option></select>
+      <label for="f-status" class="field-label">Stav</label>
+      <select id="f-status" class="select select--small">
+        <option value="all">Vše</option>
+        <option value="completed">Hotovo</option>
+        <option value="failed">Chyba</option>
+        <option value="canceled">Zrušeno</option>
+      </select>
+    </form>
+
+    <section class="card card--list" aria-label="Seznam historie">
+      <div class="action-error" id="action-error" role="alert" hidden></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Dokončeno</th>
+              <th scope="col">Stav</th>
+              <th scope="col">Název</th>
+              <th scope="col">Velikost</th>
+              <th scope="col">Kdo</th>
+              <th scope="col">Cíl</th>
+              <th scope="col" class="table__actions">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="queue__empty muted" id="empty" hidden>Nic nenalezeno.</p>
+      <div class="pager">
+        <span class="muted" id="pager-info"></span>
+        <div class="pager__buttons" id="pager"></div>
+      </div>
+    </section>
+  </main>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="historie.js"></script>
+</body>
+</html>

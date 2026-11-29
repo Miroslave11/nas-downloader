@@ -1,0 +1,17 @@
+# Lokální vývoj a test na PC (Docker Desktop):
+#   docker compose -f docker-compose.dev.yml up --build
+# Pak otevři http://localhost:8080
+services:
+  downloader:
+    build: .
+    container_name: nas-downloader-dev
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: dev
+      HOST: 0.0.0.0
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - ./config:/config
+      - ./data:/data

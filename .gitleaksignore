@@ -1,0 +1,2 @@
+# Plané poplachy Gitleaks se značí přímo v řádku komentářem `gitleaks:allow`
+# (otisky s hashem commitu by po zveřejnění repa s novou historií neplatily).

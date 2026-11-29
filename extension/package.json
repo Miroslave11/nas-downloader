@@ -1,0 +1,16 @@
+{
+  "name": "nas-downloader-extension",
+  "version": "0.17.0",
+  "private": true,
+  "description": "Doplněk do Chrome pro NAS Downloader",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0"
+  }
+}

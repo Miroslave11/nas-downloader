@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Přihlášení – Downloader</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="login-page">
+  <main class="login">
+    <div class="banner banner--err banner--card" id="server-banner" hidden></div>
+    <div class="brand brand--big">
+      <span class="brand__logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      </span>
+      Downloader
+    </div>
+
+    <section class="card login__card" id="setup" hidden aria-labelledby="setup-title">
+      <span class="badge badge--warn">První spuštění · jen jednou</span>
+      <h1 id="setup-title" class="card__title">Vítej! Nastav přístupový klíč domácnosti</h1>
+      <p class="muted">Klíč pak dáš ostatním v domácnosti. Bez něj nikdo v síti frontu neuvidí ani neovládne.</p>
+      <form id="setup-form" class="login__form">
+        <div class="field">
+          <label for="s-key" class="field-label">Přístupový klíč (aspoň 6 znaků)</label>
+          <input id="s-key" class="input" type="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="field">
+          <label for="s-key2" class="field-label">Znovu pro kontrolu</label>
+          <input id="s-key2" class="input" type="password" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="s-name" class="field-label">Tvoje jméno</label>
+          <input id="s-name" class="input" maxlength="40" autocomplete="nickname" required>
+        </div>
+        <p class="form-status form-status--err" id="setup-error" role="alert"></p>
+        <button type="submit" class="btn btn--primary btn--block">Uložit a pokračovat</button>
+      </form>
+    </section>
+
+    <section class="card login__card" id="login" hidden aria-labelledby="login-title">
+      <h1 id="login-title" class="card__title">Přihlášení</h1>
+      <form id="login-form" class="login__form">
+        <div class="field">
+          <label for="l-key" class="field-label">Přístupový klíč</label>
+          <input id="l-key" class="input" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="l-name" class="field-label">Tvoje jméno</label>
+          <input id="l-name" class="input" maxlength="40" autocomplete="nickname" required>
+          <span class="muted small">Zobrazí se u tvých stahování, aby bylo vidět, kdo co stahuje.</span>
+        </div>
+        <div class="recent" id="recent" hidden>
+          <span class="muted small">Nedávno:</span>
+        </div>
+        <p class="form-status form-status--err" id="login-error" role="alert"></p>
+        <button type="submit" class="btn btn--primary btn--block">Vstoupit</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

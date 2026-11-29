@@ -1,0 +1,110 @@
+name: Vydání
+
+# Spouští se tagem vX.Y.Z (viz docs/vyvoj-a-vydani.md).
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Kontrola verze a testy
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Verze v kódu odpovídá tagu
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: echo "version=$(python scripts/release_tools.py check "$TAG")" >> "$GITHUB_OUTPUT"
+      - name: Changelog obsahuje sekci verze
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python scripts/release_tools.py notes "$VERSION" > /dev/null
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && mypy && pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci && npm run lint && npm test
+        working-directory: extension
+      - name: Osobní údaje
+        run: python scripts/check_personal_data.py
+
+  image:
+    name: Docker obraz (amd64 + arm64)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Název obrazu (malá písmena)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release:
+    name: GitHub Release
+    needs: [verify, image]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip doplňku do Chrome
+        run: |
+          cd extension
+          zip -r "../nas-downloader-extension-${VERSION}.zip" manifest.json src icons
+      - name: Poznámky k vydání
+        run: |
+          {
+            python scripts/release_tools.py notes "$VERSION"
+            echo
+            echo "---"
+            echo "**Instalace a aktualizace:** viz [návod pro Synology](docs/instalace-synology.md)."
+            echo "Docker obraz: \`ghcr.io/${GITHUB_REPOSITORY,,}:${VERSION}\` (a \`:latest\`)."
+          } > notes.md
+      - name: Vytvořit release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            --title "NAS Downloader ${VERSION}" \
+            --notes-file notes.md \
+            "nas-downloader-extension-${VERSION}.zip" \
+            deploy/synology/docker-compose.yml

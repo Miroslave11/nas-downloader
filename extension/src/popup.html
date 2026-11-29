@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>NAS Downloader</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header class="popup__head">
+    <img src="../icons/icon-32.png" alt="" width="24" height="24">
+    <strong>Downloader</strong>
+    <span class="conn" id="conn"><span class="conn__dot"></span><span id="conn-text">připojuji…</span></span>
+  </header>
+
+  <div class="notice" id="setup" hidden>
+    Doplněk ještě není nastavený.
+    <button type="button" class="btn btn--primary btn--full" id="open-options-setup">Otevřít nastavení</button>
+  </div>
+
+  <section class="popup__add" id="add">
+    <button type="button" class="btn btn--primary btn--full" id="pick" disabled>Odkazy na stránce…</button>
+    <button type="button" class="btn btn--full" id="this-page">Stáhnout tuto stránku</button>
+    <label for="urls" class="small">Nebo vlož odkazy (každý na nový řádek)</label>
+    <textarea id="urls" rows="2"></textarea>
+    <div class="row">
+      <label for="target" class="sr-only">Cíl uložení</label>
+      <select id="target"></select>
+      <button type="button" class="btn" id="add-btn">Přidat</button>
+    </div>
+    <p class="status" id="result" role="status" aria-live="polite"></p>
+  </section>
+
+  <ul class="queue" id="queue" aria-label="Fronta na NAS"></ul>
+
+  <footer class="popup__foot">
+    <a href="#" id="open-app">Otevřít Downloader</a>
+    <a href="#" id="open-options" class="push">Nastavení</a>
+  </footer>
+  <div class="update" id="update" hidden></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

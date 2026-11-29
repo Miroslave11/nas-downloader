@@ -1,0 +1,39 @@
+# NAS Downloader – projekt pro Synology Container Manager.
+# Návod: docs/instalace-synology.md
+#
+# Uprav jen řádky označené  # <-- UPRAV
+services:
+  downloader:
+    # :latest = vždy nejnovější vydaná verze (nutné pro automatické aktualizace)
+    image: ghcr.io/miroslave11/nas-downloader:latest
+    container_name: nas-downloader   # název nech beze změny – podle něj ho najde updater
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: Europe/Prague
+      PUID: "1026"        # <-- UPRAV: tvoje UID (příkaz `id` přes SSH)
+      PGID: "100"         # <-- UPRAV: tvoje GID (skupina users = 100)
+    volumes:
+      # Nastavení a databáze – podsložka projektu (např. /volume1/docker/nas-downloader/config)
+      - ./config:/config
+      # Cíle pro stažené soubory: vlevo složka na NAS, vpravo jméno v aplikaci
+      - /volume1/Stazene:/data/stazene   # <-- UPRAV: tvoje sdílená složka
+      # Další cíle (každý řádek = jedna složka; v aplikaci pak Nastavení → Cíle uložení):
+      # - /volume1/Filmy:/data/filmy
+      # - ./pc-kancelar:/data/pc-kancelar   # složka PC připojená v File Station (viz návod)
+
+  # Pomocný kontejner pro automatické aktualizace: na pokyn aplikace stáhne novou verzi
+  # a aplikaci restartuje. Nemá žádný síťový port; s aplikací si předává soubory
+  # v config/update/. Skript mu dodává aplikace sama.
+  updater:
+    image: docker:cli
+    container_name: nas-downloader-updater
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/project
+    entrypoint:
+      - sh
+      - -c
+      - until [ -f /project/config/update/updater.sh ]; do sleep 5; done; exec sh /project/config/update/updater.sh

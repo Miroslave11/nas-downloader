@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nastavení – Downloader</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-page="nastaveni">
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu">
+      <div class="brand sidebar__brand">
+        <span class="brand__logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+        Downloader
+      </div>
+      <nav class="side-nav" aria-label="Hlavní menu">
+        <a class="side-nav__link" href="./">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span class="side-nav__label">Fronta</span>
+          <span class="side-nav__badge" id="nav-active" hidden></span>
+        </a>
+        <a class="side-nav__link" href="historie.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="side-nav__label">Historie</span>
+        </a>
+        <a class="side-nav__link side-nav__link--active" href="nastaveni.html" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span class="side-nav__label">Nastavení</span>
+        </a>
+        <div class="side-nav__sub" id="settings-nav">
+          <a class="side-nav__sublink" href="#stahovani" data-sub="stahovani">Stahování</a>
+          <a class="side-nav__sublink" href="#fastshare" data-sub="fastshare">Fastshare</a>
+          <a class="side-nav__sublink" href="#ai" data-sub="ai">AI a hromadné odkazy</a>
+          <a class="side-nav__sublink" href="#vzhled" data-sub="vzhled">Vzhled</a>
+          <a class="side-nav__sublink" href="#pristup" data-sub="pristup">Přístup a doplněk</a>
+          <a class="side-nav__sublink" href="#aktualizace" data-sub="aktualizace">Aktualizace</a>
+        </div>
+      </nav>
+      <div class="sidebar__foot">
+        <div class="user-menu" id="user-menu"></div>
+        <span class="sidebar__version" id="version">v…</span>
+      </div>
+    </aside>
+    <div class="app__main">
+      <header class="mobilebar">
+        <button type="button" class="mobilebar__menu" id="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Otevřít menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+        <div class="brand">
+          <span class="brand__logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+          Downloader
+        </div>
+      </header>
+
+  <div class="banner banner--err" id="server-banner" hidden></div>
+  <div class="banner" id="update-banner" role="status" hidden></div>
+
+  <main class="container container--narrow main">
+    <h1 class="page-title"><span class="page-title__crumb">Nastavení ›</span> <span id="sub-title">Stahování</span></h1>
+
+    <div class="subpage" data-subpage="stahovani">
+    <section class="card" aria-labelledby="general-title">
+      <h2 id="general-title" class="card__title card__title--small">Obecné</h2>
+      <form id="general-form" class="form-row">
+        <div class="field">
+          <label for="max-concurrent" class="field-label">Souběžná stahování</label>
+          <select id="max-concurrent" class="select select--small">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+            <option>6</option><option>8</option><option>10</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--small">Uložit</button>
+        <span class="form-status" id="general-status" role="status" aria-live="polite"></span>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="targets-title">
+      <div class="card__head">
+        <h2 id="targets-title" class="card__title card__title--small">Cíle uložení</h2>
+        <span class="muted">Kam se mohou soubory ukládat. Každý cíl je složka uvnitř /data.</span>
+      </div>
+      <ul class="target-list" id="target-list"></ul>
+
+      <form id="target-form" class="target-form" autocomplete="off">
+        <h3 class="target-form__title" id="target-form-title">Přidat cíl</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="t-name" class="field-label">Název</label>
+            <input id="t-name" class="input" maxlength="60" placeholder="NAS – Filmy" required>
+          </div>
+          <div class="field">
+            <label for="t-path" class="field-label">Složka v /data</label>
+            <input id="t-path" class="input" list="folders" placeholder="filmy">
+            <datalist id="folders"></datalist>
+          </div>
+        </div>
+        <label class="check-label"><input type="checkbox" id="t-default"> Výchozí cíl</label>
+        <div class="form-row">
+          <button type="submit" class="btn btn--primary btn--small" id="t-submit">Přidat cíl</button>
+          <button type="button" class="btn btn--small" id="t-cancel" hidden>Zrušit úpravy</button>
+          <span class="form-status" id="target-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <details class="help">
+        <summary>Jak přidat složku z jiného počítače</summary>
+        <ol>
+          <li>Na PC nasdílej složku (Vlastnosti → Sdílení).</li>
+          <li>V DSM: <strong>File Station → Nástroje → Připojit vzdálenou složku → Sdílená složka CIFS</strong>,
+            zadej adresu sdílené složky PC a připoj ji do prázdné složky na NAS
+            (např. <code>/volume1/docker/nas-downloader/pc-kancelar</code>).</li>
+          <li>V <code>docker-compose.yml</code> projektu přidej řádek do <code>volumes</code>:
+            <code>- ./pc-kancelar:/data/pc-kancelar</code> a projekt znovu sestav.</li>
+          <li>Tady přidej cíl se složkou <code>pc-kancelar</code>.</li>
+        </ol>
+        <p class="muted">Když je PC vypnuté, cíl se ukáže jako nedostupný a nic se do něj neuloží.</p>
+      </details>
+    </section>
+    </div>
+
+    <div class="subpage" data-subpage="fastshare">
+    <section class="card" aria-labelledby="fs-title">
+      <div class="card__head">
+        <h2 id="fs-title" class="card__title card__title--small">Fastshare</h2>
+        <span class="pill" id="fs-pill" hidden></span>
+      </div>
+      <form id="fs-form" class="login__form" autocomplete="off">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fs-login" class="field-label">E-mail / uživatel</label>
+            <input id="fs-login" class="input" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="fs-password" class="field-label">Heslo</label>
+            <input id="fs-password" class="input" type="password" autocomplete="new-password">
+            <span class="muted small" id="fs-password-hint">Uloží se jen na NAS, nikdy se nezobrazí ani neodešle jinam než na Fastshare.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <button type="submit" class="btn btn--primary btn--small">Uložit a ověřit</button>
+          <button type="button" class="btn btn--small" id="fs-check">Ověřit znovu</button>
+          <button type="button" class="btn btn--small" id="fs-delete">Odebrat účet</button>
+          <span class="form-status" id="fs-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+      <div class="stats" id="fs-stats" hidden>
+        <div class="stat"><span class="stat__label">Zbývající kredit</span><span class="stat__value" id="fs-credit">–</span></div>
+        <div class="stat"><span class="stat__label">Platnost</span><span class="stat__value stat__value--small" id="fs-valid">–</span></div>
+        <div class="stat"><span class="stat__label">Ověřeno</span><span class="stat__value stat__value--small" id="fs-checked">–</span></div>
+      </div>
+    </section>
+    </div>
+
+    <div class="subpage" data-subpage="ai">
+    <section class="card" aria-labelledby="ai-title">
+      <div class="card__head">
+        <h2 id="ai-title" class="card__title card__title--small">AI a hromadné odkazy</h2>
+        <span class="pill" id="ai-pill" hidden></span>
+      </div>
+      <p class="muted">Okno výběru odkazů z doplňku seřadí odkazy pravidly. AI (Claude přes tvé měsíční
+        předplatné) může výsledek zpřesnit u nepřehledných názvů. Posílají se jen názvy a texty odkazů.</p>
+      <div class="switch-row">
+        <div class="switch-row__text">
+          <label for="ai-enabled" class="field-label">Zpřesňovat pomocí AI</label>
+          <span class="muted small" id="ai-cli"></span>
+        </div>
+        <input type="checkbox" id="ai-enabled" class="switch" role="switch">
+      </div>
+      <form id="ai-form" class="login__form" autocomplete="off">
+        <div class="form-grid">
+          <div class="field">
+            <label for="ai-token" class="field-label">Token předplatného</label>
+            <textarea id="ai-token" class="input input--token" rows="3" autocomplete="off" spellcheck="false"
+              placeholder="Sem vlož celý výstup příkazu claude setup-token"></textarea>
+            <span class="muted small" id="ai-token-info">Stačí vložit celý výpis – token si aplikace najde sama. Uloží se jen na NAS a nikdy se nezobrazí.</span>
+          </div>
+          <div class="field">
+            <label for="ai-model" class="field-label">Model</label>
+            <select id="ai-model" class="select select--small">
+              <option value="haiku">Haiku – rychlý, šetří limity</option>
+              <option value="sonnet">Sonnet – přesnější</option>
+              <option value="opus">Opus – nejpřesnější</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-min" class="field-label">Minimální kvalita</label>
+            <select id="q-min" class="select select--small">
+              <option value="720">720p</option><option value="1080">1080p</option><option value="2160">4K</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-prefer" class="field-label">Preferovaná kvalita</label>
+            <select id="q-prefer" class="select select--small">
+              <option value="1080">1080p</option><option value="2160">4K</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-label">
+          <input type="checkbox" id="prefer-surround"> Preferovat prostorový zvuk (5.1, 7.1, DTS, Atmos…)
+        </label>
+        <div class="form-row">
+          <button type="submit" class="btn btn--small">Uložit</button>
+          <button type="button" class="btn btn--primary btn--small" id="ai-test">Ověřit AI</button>
+          <button type="button" class="btn btn--small" id="ai-delete">Odebrat token</button>
+          <span class="form-status" id="ai-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+      <details class="help">
+        <summary>Jak získat token předplatného</summary>
+        <ol>
+          <li>Na PC nainstaluj Claude Code (pokud ho ještě nemáš) a přihlas se svým předplatným Claude.</li>
+          <li>V PowerShellu spusť <code>claude setup-token</code> a v prohlížeči přístup potvrď.</li>
+          <li>Vypsaný token zkopíruj sem a ulož. Platí 1 rok – aplikace upozorní před koncem.</li>
+        </ol>
+        <p class="muted">Jen pro osobní použití v domácnosti. AI čerpá limity tvého předplatného.</p>
+      </details>
+    </section>
+    </div>
+
+    <div class="subpage" data-subpage="vzhled">
+    <section class="card" aria-labelledby="theme-title">
+      <div class="card__head">
+        <h2 id="theme-title" class="card__title card__title--small">Vzhled</h2>
+        <span class="muted">Platí v tomto prohlížeči – každý v domácnosti si zvolí svůj. Změna se projeví hned.</span>
+      </div>
+      <fieldset class="theme-grid" id="theme-grid">
+        <legend class="sr-only">Vzhled aplikace</legend>
+        <label class="theme-card">
+          <input type="radio" name="theme" value="svetly" class="theme-card__input">
+          <span class="theme-card__body">
+            <span class="theme-prev" data-theme="svetly" aria-hidden="true">
+              <span class="theme-prev__side">
+                <span class="theme-prev__line theme-prev__line--logo"></span>
+                <span class="theme-prev__line theme-prev__line--active"></span>
+                <span class="theme-prev__line"></span>
+                <span class="theme-prev__line"></span>
+              </span>
+              <span class="theme-prev__main">
+                <span class="theme-prev__card">
+                  <span class="theme-prev__line theme-prev__line--text"></span>
+                  <span class="theme-prev__bar"></span>
+                  <span class="theme-prev__line"></span>
+                  <span class="theme-prev__btn"></span>
+                </span>
+              </span>
+            </span>
+            <span class="theme-card__name">Světlý<span class="theme-card__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></span>
+            <span class="theme-card__desc">Světlé plochy a modrý akcent – původní vzhled.</span>
+          </span>
+        </label>
+        <label class="theme-card">
+          <input type="radio" name="theme" value="tmavy" class="theme-card__input">
+          <span class="theme-card__body">
+            <span class="theme-prev" data-theme="tmavy" aria-hidden="true">
+              <span class="theme-prev__side">
+                <span class="theme-prev__line theme-prev__line--logo"></span>
+                <span class="theme-prev__line theme-prev__line--active"></span>
+                <span class="theme-prev__line"></span>
+                <span class="theme-prev__line"></span>
+              </span>
+              <span class="theme-prev__main">
+                <span class="theme-prev__card">
+                  <span class="theme-prev__line theme-prev__line--text"></span>
+                  <span class="theme-prev__bar"></span>
+                  <span class="theme-prev__line"></span>
+                  <span class="theme-prev__btn"></span>
+                </span>
+              </span>
+            </span>
+            <span class="theme-card__name">Tmavý<span class="theme-card__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></span>
+            <span class="theme-card__desc">Šetří oči večer – tmavě šedé plochy, světle modrý akcent.</span>
+          </span>
+        </label>
+        <label class="theme-card">
+          <input type="radio" name="theme" value="sklo" class="theme-card__input">
+          <span class="theme-card__body">
+            <span class="theme-prev" data-theme="sklo" aria-hidden="true">
+              <span class="theme-prev__side">
+                <span class="theme-prev__line theme-prev__line--logo"></span>
+                <span class="theme-prev__line theme-prev__line--active"></span>
+                <span class="theme-prev__line"></span>
+                <span class="theme-prev__line"></span>
+              </span>
+              <span class="theme-prev__main">
+                <span class="theme-prev__card">
+                  <span class="theme-prev__line theme-prev__line--text"></span>
+                  <span class="theme-prev__bar"></span>
+                  <span class="theme-prev__line"></span>
+                  <span class="theme-prev__btn"></span>
+                </span>
+              </span>
+            </span>
+            <span class="theme-card__name">Sklo<span class="theme-card__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></span>
+            <span class="theme-card__desc">Průsvitné matné panely nad jemným barevným pozadím.</span>
+          </span>
+        </label>
+        <label class="theme-card">
+          <input type="radio" name="theme" value="sklotm" class="theme-card__input">
+          <span class="theme-card__body">
+            <span class="theme-prev" data-theme="sklotm" aria-hidden="true">
+              <span class="theme-prev__side">
+                <span class="theme-prev__line theme-prev__line--logo"></span>
+                <span class="theme-prev__line theme-prev__line--active"></span>
+                <span class="theme-prev__line"></span>
+                <span class="theme-prev__line"></span>
+              </span>
+              <span class="theme-prev__main">
+                <span class="theme-prev__card">
+                  <span class="theme-prev__line theme-prev__line--text"></span>
+                  <span class="theme-prev__bar"></span>
+                  <span class="theme-prev__line"></span>
+                  <span class="theme-prev__btn"></span>
+                </span>
+              </span>
+            </span>
+            <span class="theme-card__name">Tmavé sklo<span class="theme-card__check" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></span>
+            <span class="theme-card__desc">Kouřové průsvitné panely nad tmavou fialovo-modrou září.</span>
+          </span>
+        </label>
+      </fieldset>
+      <div class="switch-row">
+        <div class="switch-row__text">
+          <label for="theme-auto" class="field-label">Podle systému</label>
+          <span class="muted small">Když má Windows nebo telefon tmavý režim, přepne se na tmavou dvojici: Světlý → Tmavý, Sklo → Tmavé sklo.</span>
+        </div>
+        <input type="checkbox" id="theme-auto" class="switch" role="switch">
+      </div>
+    </section>
+    </div>
+
+    <div class="subpage" data-subpage="pristup">
+    <section class="card" aria-labelledby="access-title">
+      <h2 id="access-title" class="card__title card__title--small">Přístup</h2>
+      <p class="muted">Společný přístupový klíč domácnosti. Po změně se všichni ostatní (i doplňky v Chrome) musí přihlásit novým klíčem.</p>
+      <form id="key-form" class="login__form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="k-current" class="field-label">Současný klíč</label>
+            <input id="k-current" class="input" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field">
+            <label for="k-new" class="field-label">Nový klíč (aspoň 6 znaků)</label>
+            <input id="k-new" class="input" type="password" autocomplete="new-password" minlength="6" required>
+          </div>
+          <div class="field">
+            <label for="k-new2" class="field-label">Nový klíč znovu</label>
+            <input id="k-new2" class="input" type="password" autocomplete="new-password" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <button type="submit" class="btn btn--small">Změnit klíč</button>
+          <span class="form-status" id="key-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="ext-title">
+      <h2 id="ext-title" class="card__title card__title--small">Doplněk do Chrome</h2>
+      <p class="muted">Pravým tlačítkem na odkaz → „Stáhnout na NAS“. Verze doplňku na serveru:
+        <strong id="ext-version">…</strong></p>
+      <div class="form-row">
+        <a class="btn btn--primary btn--small" id="ext-download" href="api/extension/download">Stáhnout doplněk</a>
+      </div>
+      <details class="help">
+        <summary>Jak doplněk nainstalovat</summary>
+        <ol>
+          <li>Stažený zip rozbal do trvalé složky (např. Dokumenty → NAS Downloader doplněk).</li>
+          <li>V Chrome otevři <code>chrome://extensions</code> a zapni <strong>Režim pro vývojáře</strong>.</li>
+          <li><strong>Načíst rozbalené</strong> → vyber rozbalenou složku.</li>
+          <li>V nastavení doplňku vyplň adresu této stránky, přístupový klíč a své jméno.</li>
+        </ol>
+        <p class="muted">Novou verzi rozbal do stejné složky a na <code>chrome://extensions</code> u doplňku klikni na ↻.</p>
+      </details>
+    </section>
+    </div>
+
+    <div class="subpage" data-subpage="aktualizace">
+    <section class="card" aria-labelledby="upd-title">
+      <h2 id="upd-title" class="card__title card__title--small">Aktualizace</h2>
+      <div class="switch-row">
+        <div class="switch-row__text">
+          <label for="upd-auto" class="field-label">Automatické aktualizace</label>
+          <span class="muted small">Kontrola každých 6 hodin, instalace až když nic nestahuje (nejpozději do 24 h).</span>
+        </div>
+        <input type="checkbox" id="upd-auto" class="switch" role="switch">
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="stat__label">Nainstalováno</span><span class="stat__value stat__value--small" id="upd-current">–</span></div>
+        <div class="stat"><span class="stat__label">Poslední kontrola</span><span class="stat__value stat__value--small" id="upd-last">–</span></div>
+        <div class="stat"><span class="stat__label">Stav</span><span class="stat__value stat__value--small" id="upd-state">–</span></div>
+        <div class="stat"><span class="stat__label">Pomocný kontejner</span><span class="stat__value stat__value--small" id="upd-updater">–</span></div>
+      </div>
+      <form id="upd-form" class="login__form" autocomplete="off">
+        <div class="form-grid">
+          <div class="field">
+            <label for="upd-user" class="field-label">GitHub uživatel (nepovinné)</label>
+            <input id="upd-user" class="input" maxlength="39" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="upd-token" class="field-label">GitHub token (nepovinné)</label>
+            <input id="upd-token" class="input" type="password" autocomplete="new-password">
+            <span class="muted small">Jen pro soukromý obraz (vlastní kopie projektu): token s oprávněním <code>read:packages</code>. Veřejný obraz se aktualizuje bez něj.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <button type="submit" class="btn btn--small">Uložit</button>
+          <button type="button" class="btn btn--primary btn--small" id="upd-check">Zkontrolovat nyní</button>
+          <button type="button" class="btn btn--small" id="upd-changelog">Co je nového</button>
+          <span class="form-status" id="upd-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+    </div>
+  </main>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="nastaveni.js"></script>
+</body>
+</html>

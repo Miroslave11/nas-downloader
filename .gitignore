@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Node
+node_modules/
+
+# Runtime data – nikdy do repa
+/config/
+/data/
+*.db
+*.sqlite
+*.sqlite3
+*.part
+
+# Tajné údaje a osobní data
+.env
+.env.*
+!.env.example
+secrets.json
+*.har
+*.pem
+*.key
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.personal-denylist
