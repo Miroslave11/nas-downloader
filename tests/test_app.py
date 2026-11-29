@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from downloader import __version__
 from downloader.app import create_app, is_writable
 from downloader.config import Settings
-from tests.helpers import setup_auth
+from tests.helpers import setup_auth, wait_status
 
 
 def make_settings(tmp_path: Path, env: str = "dev") -> Settings:
@@ -105,7 +105,6 @@ def test_api_docs_only_in_dev(tmp_path: Path) -> None:
 
 
 def test_api_add_and_download(tmp_path: Path) -> None:
-    import time
 
     from tests.fake_server import PAYLOAD, FakeServer
 
@@ -124,14 +123,8 @@ def test_api_add_and_download(tmp_path: Path) -> None:
         assert len(body["added"]) == 1
         assert body["rejected"][0]["url"] == "ftp://spatne"
 
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
-            items = client.get("/api/downloads").json()["items"]
-            if items[0]["status"] == "completed":
-                break
-            time.sleep(0.02)
-        item = items[0]
-        assert item["status"] == "completed"
+        item = wait_status(client, body["added"][0]["id"], "completed")
+        assert client.get("/api/downloads").json()["items"] == []  # hotové jen v Historii
         assert item["progress"] == 100.0
         assert item["user"] == "Jana"
         assert item["host_label"] == "Přímý odkaz"

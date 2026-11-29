@@ -5,6 +5,17 @@ verze podle [semantického verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+### Změněno
+- **Nastavení** je v menu vlevo dole jako ozubené kolo vedle čísla verze. Na stránce
+  Nastavení zůstávají podstránky v menu pod nadpisem.
+- Fronta ukazuje jen **rozpracovaná** stahování. Hotová a zrušená z ní zmizí hned po
+  dokončení (dřív až po 24 h) – najdeš je v Historii.
+- Souhrn fronty píše jen „Stahuje se 1“ místo matoucího „1 z 3 souběžně“.
+
+### Opraveno
+- Na Synology už nesvítí planý poplach „Některá složka není zapisovatelná“. Kontroluje se
+  výchozí cíl uložení, ne samotná složka /data (ta na NAS patří správci systému).
+
 ## [0.17.1] – 2026-11-29
 
 ### Opraveno

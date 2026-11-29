@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -91,22 +90,19 @@ def download_out(
     }
 
 
-#: hotová a zrušená stahování zmizí z Fronty po této době (zůstanou v Historii)
-QUEUE_KEEP_FINISHED = timedelta(hours=24)
+#: hotová a zrušená stahování zmizí z Fronty hned – najdeš je jen v Historii
+FINISHED_STATUSES = (Status.COMPLETED, Status.CANCELED)
 
 
-def _visible_in_queue(d: Download, cutoff: str) -> bool:
-    if d.status in (Status.COMPLETED, Status.CANCELED):
-        return (d.finished_at or d.created_at) >= cutoff
-    return True
+def _visible_in_queue(d: Download) -> bool:
+    return d.status not in FINISHED_STATUSES
 
 
 def build_snapshot(
     db: Database, manager: DownloadManager, registry: HostRegistry
 ) -> dict[str, Any]:
     names = {t.id: t.name for t in db.targets()}
-    cutoff = (datetime.now(UTC) - QUEUE_KEEP_FINISHED).isoformat(timespec="seconds")
-    visible = [d for d in db.all() if _visible_in_queue(d, cutoff)]
+    visible = [d for d in db.all() if _visible_in_queue(d)]
     items = sorted(visible, key=lambda d: (STATUS_ORDER[d.status], d.id))
     out = [download_out(d, manager, registry, names) for d in items]
     return {
