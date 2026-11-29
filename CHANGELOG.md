@@ -5,6 +5,11 @@ verze podle [semantického verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+### Opraveno
+- Fronta: **ukazatele průběhu mají pevnou délku** – všechny lišty začínají i končí na stejném
+  místě bez ohledu na délku údajů za nimi (procenta, velikost, rychlost, zbývající čas).
+  Na telefonu jsou údaje pod lištou.
+
 ## [0.17.0] – 2026-11-29
 
 ### Změněno

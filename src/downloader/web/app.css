@@ -330,9 +330,21 @@ a { color: var(--accent); }
 .item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .item__name { font-weight: 600; font-size: 15px; word-break: break-all; }
 .item__meta { font-size: 13px; color: var(--muted); }
-.item__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.item__pct { font-size: 13px; font-weight: 600; color: var(--text-2); min-width: 48px; }
-.item__stat { font-size: 13px; color: var(--muted); }
+/* Lišta + údaje v pevných sloupcích: všechny lišty začínají i končí na stejném místě,
+   ať je text za nimi jakkoli dlouhý (procenta, velikost, rychlost, zbývající čas). */
+.item__progress {
+  display: grid; align-items: center; column-gap: 16px; row-gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 7ch 19ch 10ch 13ch;
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.item__pct { font-weight: 600; color: var(--text-2); text-align: right; white-space: nowrap; }
+.item__stat { color: var(--muted); text-align: right; white-space: nowrap; }
+@media (max-width: 640px) {
+  /* úzký displej: lišta přes celou šířku, údaje pod ní */
+  .item__progress { display: flex; flex-wrap: wrap; column-gap: 12px; }
+  .item__progress .bar { flex: 1 1 100%; }
+  .item__pct, .item__stat { text-align: left; }
+}
 .item__note { font-size: 13px; color: var(--muted); }
 .item__note--ok { color: var(--ok-ink); }
 .item__note--warn { color: var(--warn-ink); }
@@ -347,7 +359,7 @@ a { color: var(--accent); }
 .pill--err { background: var(--err-bg); color: var(--err-ink); }
 .pill--ok { background: var(--ok-bg); color: var(--ok-ink); }
 
-.bar { flex: 1 1 360px; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.bar { flex: 1 1 360px; min-width: 0; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
 .bar__fill { height: 8px; border-radius: 999px; background: var(--accent); transition: width .4s linear; }
 .bar__fill--idle { background: var(--idle); }
 
