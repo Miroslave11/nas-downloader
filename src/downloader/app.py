@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import tempfile
 from collections.abc import AsyncIterator
@@ -42,10 +43,11 @@ WEB_DIR = Path(__file__).parent / "web"
 DB_FILENAME = "downloader.db"
 
 
-def is_writable(directory: Path) -> bool:
+def is_writable(directory: Path, *, create: bool = True) -> bool:
     """Zjistí, zda lze do složky skutečně zapisovat (zkušební soubor)."""
     try:
-        directory.mkdir(parents=True, exist_ok=True)
+        if create:
+            directory.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=directory, prefix=".write-test-"):
             pass
     except OSError:
@@ -69,13 +71,19 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         log.info("NAS Downloader %s startuje (režim %s)", __version__, settings.env)
-        for name, d in (("CONFIG_DIR", settings.config_dir), ("DATA_DIR", settings.data_dir)):
-            if not is_writable(d):
-                log.error("%s=%s není zapisovatelná – zkontroluj oprávnění a PUID/PGID", name, d)
+        if not is_writable(settings.config_dir):
+            log.error(
+                "CONFIG_DIR=%s není zapisovatelná – zkontroluj oprávnění a PUID/PGID",
+                settings.config_dir,
+            )
+        with contextlib.suppress(OSError):  # na NAS ji vytvoří Docker při připojení podsložek
+            settings.data_dir.mkdir(parents=True, exist_ok=True)
         db = Database(settings.config_dir / DB_FILENAME)
         targets = TargetStore(db, settings.data_dir)
         if created := targets.seed():
             log.info("Založeno %d výchozích cílů uložení podle složek v /data", created)
+        if not data_writable(targets):
+            log.error("Do výchozího cíle uložení nelze zapisovat – zkontroluj PUID/PGID")
         general = targets_api.load_general(db, settings)
         options: dict[str, Any] = {"target_check": check_target}
         options.update(manager_options)
@@ -124,13 +132,21 @@ def create_app(
     )
     app.state.client_factory = manager_options.get("client_factory", default_client_factory)
 
+    def data_writable(targets: TargetStore | None) -> bool:
+        # Na Synology patří samotná /data rootovi (připojené jsou jen podsložky), proto se
+        # kontroluje výchozí cíl, kam se opravdu ukládá – ne /data.
+        default = targets.default() if targets else None
+        if default is None:
+            return is_writable(settings.data_dir)
+        return is_writable(targets.abs_path(default), create=False)  # type: ignore[union-attr]
+
     @app.get("/api/health")
     def health(request: Request) -> dict[str, Any]:
+        targets: TargetStore | None = getattr(request.app.state, "targets", None)
         checks = {
             "config_writable": is_writable(settings.config_dir),
-            "data_writable": is_writable(settings.data_dir),
+            "data_writable": data_writable(targets),
         }
-        targets: TargetStore | None = getattr(request.app.state, "targets", None)
         default = targets.default() if targets else None
         return {
             "status": "ok" if all(checks.values()) else "degraded",

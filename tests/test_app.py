@@ -56,6 +56,28 @@ def test_health_degraded_when_data_not_writable(tmp_path: Path) -> None:
     assert body["checks"]["data_writable"] is False
 
 
+def test_health_ignores_root_owned_data_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Synology: /data patří rootovi, připojená je jen podsložka – to není chyba."""
+    settings = make_settings(tmp_path)
+    (settings.data_dir / "stazene").mkdir(parents=True)
+    real = is_writable
+
+    def fake(directory: Path, *, create: bool = True) -> bool:
+        if directory == settings.data_dir:
+            return False  # jako root:root na NAS
+        return real(directory, create=create)
+
+    monkeypatch.setattr("downloader.app.is_writable", fake)
+    with TestClient(create_app(settings)) as client:
+        setup_auth(client)
+        body = client.get("/api/health").json()
+    assert body["status"] == "ok"
+    assert body["checks"]["data_writable"] is True
+    assert body["default_target"] == "Stazene"
+
+
 def test_is_writable_false_for_file_path(tmp_path: Path) -> None:
     f = tmp_path / "soubor.txt"
     f.write_text("x")
