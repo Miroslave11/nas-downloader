@@ -5,6 +5,8 @@ verze podle [semantického verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+## [0.18.0] – 2026-11-29
+
 ### Změněno
 - **Nastavení** je v menu vlevo dole jako ozubené kolo vedle čísla verze. Na stránce
   Nastavení zůstávají podstránky v menu pod nadpisem.
