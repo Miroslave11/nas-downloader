@@ -153,11 +153,8 @@
     $("queue-empty").hidden = items.length > 0;
     $("queue-empty").textContent = data.items.length && !items.length
       ? "Nemáš žádná vlastní stahování." : "Fronta je prázdná. Vlož odkaz nahoře.";
-    // „1 z 3“ se četlo jako „jeden ze tří souborů“ – limit souběžných stahování píšeme zvlášť
+    // jen počet právě stahovaných – „1 z 3“ se četlo jako „jeden ze tří souborů“
     let summary = data.active ? "Stahuje se " + data.active : "Nic se nestahuje";
-    const waiting = data.items.filter((d) => d.status === "queued").length;
-    if (waiting) summary += " · čeká " + waiting;
-    summary += " · najednou nejvýš " + data.max_concurrent;
     if (data.total_speed) summary += " · celkem " + formatBytes(data.total_speed) + "/s";
     $("queue-summary").textContent = summary;
     $("pause-all").disabled = !data.items.some((d) => ["downloading", "resolving", "queued"].includes(d.status));
