@@ -17,7 +17,7 @@ from downloader.files import part_path
 from downloader.manager import ActionError, DownloadManager, NotFoundError
 from downloader.models import Status
 from tests.fake_server import PAYLOAD, FakeServer
-from tests.helpers import setup_auth
+from tests.helpers import find_item, setup_auth
 from tests.test_manager import make_manager, run_to_end, status_of, wait_for
 
 URL = "https://example.com/soubory/ukazka.zip"
@@ -190,6 +190,7 @@ def test_api_actions(tmp_path: Path) -> None:
         assert client.post("/api/downloads/999/pause").status_code == 404
 
         r = client.post(f"/api/downloads/{item_id}/cancel")
-        assert r.json()["items"][0]["status"] == "canceled"
+        assert r.json()["items"] == []  # zrušené hned mizí z Fronty
+        assert find_item(client, item_id)["status"] == "canceled"  # type: ignore[index]
         r = client.delete(f"/api/downloads/{item_id}")
         assert r.status_code == 200 and r.json()["items"] == []

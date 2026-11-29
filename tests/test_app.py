@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from downloader import __version__
 from downloader.app import create_app, is_writable
 from downloader.config import Settings
-from tests.helpers import setup_auth
+from tests.helpers import setup_auth, wait_status
 
 
 def make_settings(tmp_path: Path, env: str = "dev") -> Settings:
@@ -56,6 +56,28 @@ def test_health_degraded_when_data_not_writable(tmp_path: Path) -> None:
     assert body["checks"]["data_writable"] is False
 
 
+def test_health_ignores_root_owned_data_dir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Synology: /data patří rootovi, připojená je jen podsložka – to není chyba."""
+    settings = make_settings(tmp_path)
+    (settings.data_dir / "stazene").mkdir(parents=True)
+    real = is_writable
+
+    def fake(directory: Path, *, create: bool = True) -> bool:
+        if directory == settings.data_dir:
+            return False  # jako root:root na NAS
+        return real(directory, create=create)
+
+    monkeypatch.setattr("downloader.app.is_writable", fake)
+    with TestClient(create_app(settings)) as client:
+        setup_auth(client)
+        body = client.get("/api/health").json()
+    assert body["status"] == "ok"
+    assert body["checks"]["data_writable"] is True
+    assert body["default_target"] == "Stazene"
+
+
 def test_is_writable_false_for_file_path(tmp_path: Path) -> None:
     f = tmp_path / "soubor.txt"
     f.write_text("x")
@@ -83,7 +105,6 @@ def test_api_docs_only_in_dev(tmp_path: Path) -> None:
 
 
 def test_api_add_and_download(tmp_path: Path) -> None:
-    import time
 
     from tests.fake_server import PAYLOAD, FakeServer
 
@@ -102,14 +123,8 @@ def test_api_add_and_download(tmp_path: Path) -> None:
         assert len(body["added"]) == 1
         assert body["rejected"][0]["url"] == "ftp://spatne"
 
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
-            items = client.get("/api/downloads").json()["items"]
-            if items[0]["status"] == "completed":
-                break
-            time.sleep(0.02)
-        item = items[0]
-        assert item["status"] == "completed"
+        item = wait_status(client, body["added"][0]["id"], "completed")
+        assert client.get("/api/downloads").json()["items"] == []  # hotové jen v Historii
         assert item["progress"] == 100.0
         assert item["user"] == "Jana"
         assert item["host_label"] == "Přímý odkaz"

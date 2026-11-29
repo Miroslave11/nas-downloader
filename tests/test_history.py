@@ -86,12 +86,17 @@ def test_history_api_redownload_and_queue_cutoff(tmp_path: Path) -> None:
         fresh = db.add("https://example.com/novy.zip", "direct", "/x", "Jana", target.id)
         db.update(fresh.id, status=Status.FAILED, finished_at="2020-01-01T00:00:00+00:00")
 
+        just_done = db.add("https://example.com/prave.zip", "direct", "/x", "Jana", target.id)
+        db.update(just_done.id, status=Status.COMPLETED, filename="prave.zip")
+
         queue_ids = [i["id"] for i in client.get("/api/downloads").json()["items"]]
         assert old.id not in queue_ids  # starý hotový je jen v Historii
+        assert just_done.id not in queue_ids  # i právě dokončený hned mizí z Fronty
         assert fresh.id in queue_ids  # chyba zůstává ve Frontě, dokud ji někdo nevyřeší
 
         h = client.get("/api/history", params={"status": "completed"}).json()
-        assert h["total"] == 1 and h["items"][0]["filename"] == "stary.zip"
+        assert h["total"] == 2
+        assert {i["filename"] for i in h["items"]} == {"stary.zip", "prave.zip"}
         assert h["users"] == ["Jana"]
         assert client.get("/api/history", params={"per_page": 1000}).status_code == 422
 

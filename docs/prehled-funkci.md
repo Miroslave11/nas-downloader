@@ -101,7 +101,7 @@ z pravidel a předvýběr se spočítá stejně.
 ### Fronta a historie
 
 - Pořadí ve frontě: stahuje se → připravuje se → pozastaveno → ve frontě → chyba → hotovo → zrušeno.
-- Hotové a zrušené položky zmizí z Fronty **24 h** po dokončení (zůstávají v Historii).
+- Hotové a zrušené položky z Fronty zmizí **hned** po dokončení – najdeš je v Historii.
 - Historie: nejnovější nahoře, 20 položek na stránku.
 
 ### Kredit Fastshare

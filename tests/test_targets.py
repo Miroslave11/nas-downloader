@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -14,7 +13,7 @@ from downloader.config import Settings
 from downloader.db import Database
 from downloader.targets import MARKER, TargetError, TargetStore, check_target, normalize_path
 from tests.fake_server import PAYLOAD, FakeServer
-from tests.helpers import setup_auth
+from tests.helpers import setup_auth, wait_status
 
 
 @pytest.fixture
@@ -107,16 +106,6 @@ def make_settings(tmp_path: Path) -> Settings:
         config_dir=tmp_path / "config",
         data_dir=tmp_path / "data",
     )
-
-
-def wait_status(client: TestClient, item_id: int, status: str) -> dict[str, object]:
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline:
-        for item in client.get("/api/downloads").json()["items"]:
-            if item["id"] == item_id and item["status"] == status:
-                return item  # type: ignore[no-any-return]
-        time.sleep(0.02)
-    raise AssertionError(f"#{item_id} nedosáhl stavu {status}")
 
 
 def test_api_targets_settings_and_file(tmp_path: Path, data: Path) -> None:
